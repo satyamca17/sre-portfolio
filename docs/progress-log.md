@@ -47,4 +47,5 @@ One short entry per study day: what I built, what broke, and the technical term 
   Debugged 203/EXEC (wrong binary path) and Errno 98 (port conflict, two
   services on 8080). Tested self-healing: kill -9 on loanapp, systemd
   auto-restarted it in 5s with a new PID. StartLimitBurst stops crash loops".
-- Day 7: ""
+- 
+- Day 7: "Added generated_at (UTC ISO 8601), log_file and duration_seconds to the JSON/CSV summary. Bug: writing summary.csv twice with 'w' truncated the file and lost the new rows. Fix: one write per output file, with the summary dict as the single source of truth"

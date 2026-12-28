@@ -5,6 +5,7 @@ import sys
 from collections import Counter
 import time
 import csv
+from datetime import datetime, timezone
 
 
 def parse_large_file(target_file: str) -> dict:
@@ -80,13 +81,19 @@ def main():
         f"({summary['malformed_lines_count']} Malformed lines)", file=sys.stderr)
         sys.exit(1)
 
+    summary["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    summary["log_file"] = args.log_file
+    summary["duration_seconds"] = round(time.perf_counter() - start, 2)
 
-    with open("summary.json", "w", newline="") as out:
+    with open("summary.json", "w") as out:
         json.dump(summary, out, indent=2)
 
     with open("summary.csv", "w", newline="") as out:
         writer = csv.writer(out)
         writer.writerow(["metric", "value"])
+        writer.writerow(["generated_at", summary["generated_at"]])
+        writer.writerow(["log_file", summary["log_file"]])
+        writer.writerow(["duration_seconds", summary["duration_seconds"]])
         writer.writerow(["total linecount", summary['total_lines']])
         writer.writerow(["error linecount", summary['error_lines_count']])
         writer.writerow(["malformed lines", summary['malformed_lines_count']])
@@ -107,8 +114,8 @@ def main():
     print(f"Latency count: {summary['latency_count']}")
     print(f"Avg latency (ms): {summary['avg_latency_ms']}")
     print(f"p95 latency (ms): {summary['p95_latency_ms']}")
-    elapsed = time.perf_counter() - start
-    print(f"Completed time: {elapsed:.1f} seconds")
+    
+    print(f"Completed time: {summary['duration_seconds']} seconds")
 
     if summary['error_rate'] > args.max_error_rate:
         print(f"Alert: error rate: {summary['error_rate']:.2%} exceeds threshold {args.max_error_rate:.2%}",
@@ -116,6 +123,7 @@ def main():
         sys.exit(1)
     else:
         print(f"OK: error_rate {summary['error_rate']:.2%} is within threshold {args.max_error_rate:.2%}")
+
 
 
 if __name__ == "__main__":
